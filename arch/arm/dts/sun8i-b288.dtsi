@@ -40,7 +40,7 @@
  *     OTHER DEALINGS IN THE SOFTWARE.
  */
 
-#include "sunxi-h3-h5.dtsi"
+#include "sunxi-b288-b288.dtsi"
 #include <dt-bindings/thermal/thermal.h>
 
 / {
@@ -90,26 +90,6 @@
 			operating-points-v2 = <&cpu0_opp_table>;
 			#cooling-cells = <2>;
 		};
-
-		cpu2: cpu@2 {
-			compatible = "arm,cortex-a7";
-			device_type = "cpu";
-			reg = <2>;
-			clocks = <&ccu CLK_CPUX>;
-			clock-names = "cpu";
-			operating-points-v2 = <&cpu0_opp_table>;
-			#cooling-cells = <2>;
-		};
-
-		cpu3: cpu@3 {
-			compatible = "arm,cortex-a7";
-			device_type = "cpu";
-			reg = <3>;
-			clocks = <&ccu CLK_CPUX>;
-			clock-names = "cpu";
-			operating-points-v2 = <&cpu0_opp_table>;
-			#cooling-cells = <2>;
-		};
 	};
 
 	gpu_opp_table: opp-table-gpu {
@@ -135,18 +115,18 @@
 	pmu {
 		compatible = "arm,cortex-a7-pmu";
 		interrupts = <GIC_SPI 120 IRQ_TYPE_LEVEL_HIGH>,
-			     <GIC_SPI 121 IRQ_TYPE_LEVEL_HIGH>,
-			     <GIC_SPI 122 IRQ_TYPE_LEVEL_HIGH>,
-			     <GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>;
-		interrupt-affinity = <&cpu0>, <&cpu1>, <&cpu2>, <&cpu3>;
+			<GIC_SPI 121 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 122 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-affinity = <&cpu0>, <&cpu1>;
 	};
 
 	timer {
 		compatible = "arm,armv7-timer";
-		interrupts = <GIC_PPI 13 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW)>,
-			     <GIC_PPI 14 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW)>,
-			     <GIC_PPI 11 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW)>,
-			     <GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW)>;
+		interrupts = <GIC_PPI 13 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW )>,
+			<GIC_PPI 14 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW )>,
+			<GIC_PPI 11 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW )>,
+			<GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_LOW )>;
 	};
 
 	soc {
@@ -154,8 +134,8 @@
 			compatible = "allwinner,sun8i-h3-deinterlace";
 			reg = <0x01400000 0x20000>;
 			clocks = <&ccu CLK_BUS_DEINTERLACE>,
-				 <&ccu CLK_DEINTERLACE>,
-				 <&ccu CLK_DRAM_DEINTERLACE>;
+				<&ccu CLK_DEINTERLACE>,
+				<&ccu CLK_DRAM_DEINTERLACE>;
 			clock-names = "bus", "mod", "ram";
 			resets = <&ccu RST_BUS_DEINTERLACE>;
 			interrupts = <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>;
@@ -179,7 +159,7 @@
 
 				ve_sram: sram-section@0 {
 					compatible = "allwinner,sun8i-h3-sram-c1",
-						     "allwinner,sun4i-a10-sram-c1";
+						"allwinner,sun4i-a10-sram-c1";
 					reg = <0x000000 0x80000>;
 				};
 			};
@@ -189,7 +169,7 @@
 			compatible = "allwinner,sun8i-h3-video-engine";
 			reg = <0x01c0e000 0x1000>;
 			clocks = <&ccu CLK_BUS_VE>, <&ccu CLK_VE>,
-				 <&ccu CLK_DRAM_VE>;
+				<&ccu CLK_DRAM_VE>;
 			clock-names = "ahb", "mod", "ram";
 			resets = <&ccu RST_BUS_VE>;
 			interrupts = <GIC_SPI 58 IRQ_TYPE_LEVEL_HIGH>;
@@ -209,19 +189,19 @@
 			compatible = "allwinner,sun8i-h3-mali", "arm,mali-400";
 			reg = <0x01c40000 0x10000>;
 			interrupts = <GIC_SPI 97 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 99 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>,
-				     <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
+				<GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 99 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
 			interrupt-names = "gp",
-					  "gpmmu",
-					  "pp0",
-					  "ppmmu0",
-					  "pp1",
-					  "ppmmu1",
-					  "pmu";
+				"gpmmu",
+				"pp0",
+				"ppmmu0",
+				"pp1",
+				"ppmmu1",
+				"pmu";
 			clocks = <&ccu CLK_BUS_GPU>, <&ccu CLK_GPU>;
 			clock-names = "bus", "core";
 			resets = <&ccu RST_BUS_GPU>;
@@ -265,9 +245,7 @@
 				cpu-hot-limit {
 					trip = <&cpu_hot_trip>;
 					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
-							 <&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
-							 <&cpu2 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
-							 <&cpu3 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+						<&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 				};
 			};
 		};
@@ -289,37 +267,37 @@
 &mmc0 {
 	compatible = "allwinner,sun7i-a20-mmc";
 	clocks = <&ccu CLK_BUS_MMC0>,
-		 <&ccu CLK_MMC0>,
-		 <&ccu CLK_MMC0_OUTPUT>,
-		 <&ccu CLK_MMC0_SAMPLE>;
+		<&ccu CLK_MMC0>,
+		<&ccu CLK_MMC0_OUTPUT>,
+		<&ccu CLK_MMC0_SAMPLE>;
 	clock-names = "ahb",
-		      "mmc",
-		      "output",
-		      "sample";
+		"mmc",
+		"output",
+		"sample";
 };
 
 &mmc1 {
 	compatible = "allwinner,sun7i-a20-mmc";
 	clocks = <&ccu CLK_BUS_MMC1>,
-		 <&ccu CLK_MMC1>,
-		 <&ccu CLK_MMC1_OUTPUT>,
-		 <&ccu CLK_MMC1_SAMPLE>;
+		<&ccu CLK_MMC1>,
+		<&ccu CLK_MMC1_OUTPUT>,
+		<&ccu CLK_MMC1_SAMPLE>;
 	clock-names = "ahb",
-		      "mmc",
-		      "output",
-		      "sample";
+		"mmc",
+		"output",
+		"sample";
 };
 
 &mmc2 {
 	compatible = "allwinner,sun7i-a20-mmc";
 	clocks = <&ccu CLK_BUS_MMC2>,
-		 <&ccu CLK_MMC2>,
-		 <&ccu CLK_MMC2_OUTPUT>,
-		 <&ccu CLK_MMC2_SAMPLE>;
+		<&ccu CLK_MMC2>,
+		<&ccu CLK_MMC2_OUTPUT>,
+		<&ccu CLK_MMC2_SAMPLE>;
 	clock-names = "ahb",
-		      "mmc",
-		      "output",
-		      "sample";
+		"mmc",
+		"output",
+		"sample";
 };
 
 &pio {

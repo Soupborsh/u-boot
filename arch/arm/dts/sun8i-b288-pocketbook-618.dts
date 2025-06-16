@@ -41,14 +41,14 @@
  */
 
 /dts-v1/;
-#include "sun8i-h3.dtsi"
+#include "sun8i-b288.dtsi"
 #include "sunxi-common-regulators.dtsi"
 
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
 
 / {
-	model = "Xunlong Orange Pi 2";
+	model = "PocketBook 618";
 	compatible = "xunlong,orangepi-2", "allwinner,sun8i-h3";
 
 	aliases {
@@ -62,48 +62,42 @@
 		stdout-path = "serial0:115200n8";
 	};
 
-	connector {
-		compatible = "hdmi-connector";
-		type = "a";
+	// connector {
+	// 	compatible = "hdmi-connector";
+	// 	type = "a";
 
-		port {
-			hdmi_con_in: endpoint {
-				remote-endpoint = <&hdmi_out_con>;
-			};
-		};
-	};
+	// 	port {
+	// 		hdmi_con_in: endpoint {
+	// 			remote-endpoint = <&hdmi_out_con>;
+	// 		};
+	// 	};
+	// };
 
 	leds {
 		compatible = "gpio-leds";
 
-		status_led {
-			label = "orangepi:red:status";
-			gpios = <&pio 0 15 GPIO_ACTIVE_HIGH>;
-		};
-
-		pwr_led {
-			label = "orangepi:green:pwr";
-			gpios = <&r_pio 0 10 GPIO_ACTIVE_HIGH>;
+		led {
+			gpios = <&pio 6 9 GPIO_ACTIVE_LOW>; /* PG9 */
 			default-state = "on";
 		};
 	};
 
-	gpio-keys {
-		compatible = "gpio-keys";
+	// gpio-keys {
+	// 	compatible = "gpio-keys";
 
-		switch-2 {
-			label = "sw2";
-			linux,code = <BTN_1>;
-			gpios = <&r_pio 0 4 GPIO_ACTIVE_LOW>;
-		};
+	// 	switch-2 {
+	// 		label = "sw2";
+	// 		linux,code = <BTN_1>;
+	// 		gpios = <&r_pio 0 4 GPIO_ACTIVE_LOW>;
+	// 	};
 
-		switch-4 {
-			label = "sw4";
-			linux,code = <KEY_POWER>;
-			gpios = <&r_pio 0 3 GPIO_ACTIVE_LOW>;
-			wakeup-source;
-		};
-	};
+	// 	switch-4 {
+	// 		label = "sw4";
+	// 		linux,code = <KEY_POWER>;
+	// 		gpios = <&r_pio 0 3 GPIO_ACTIVE_LOW>;
+	// 		wakeup-source;
+	// 	};
+	// };
 
 	wifi_pwrseq: pwrseq {
 		compatible = "mmc-pwrseq-simple";
@@ -113,10 +107,9 @@
 
 &codec {
 	allwinner,pa-gpios = <&pio 0 16 GPIO_ACTIVE_HIGH>; /* PA16 */
-	allwinner,audio-routing =
-		"Speaker", "LINEOUT",
+	allwinner,audio-routing = "Speaker", "LINEOUT",
 		"MIC1", "Mic",
-		"Mic",  "MBIAS";
+		"Mic", "MBIAS";
 	status = "okay";
 };
 
@@ -128,21 +121,62 @@
 	status = "okay";
 };
 
-&emac {
-	phy-handle = <&int_mii_phy>;
-	phy-mode = "mii";
-	allwinner,leds-active-low;
-	status = "okay";
-};
+// &emac {
+// 	phy-handle = <&int_mii_phy>;
+// 	phy-mode = "mii";
+// 	allwinner,leds-active-low;
+// 	status = "okay";
+// };
 
-&hdmi {
-	status = "okay";
-};
+// &hdmi {
+// 	status = "okay";
+// };
 
-&hdmi_out {
-	hdmi_out_con: endpoint {
-		remote-endpoint = <&hdmi_con_in>;
+// &hdmi_out {
+// 	hdmi_out_con: endpoint {
+// 		remote-endpoint = <&hdmi_con_in>;
+// 	};
+// };
+&i2c0 {
+	status = "okay";
+
+	axp22x: pmic@34 {
+		compatible = "x-powers,axp221";
+		reg = <0x34>;
+		interrupt-parent = <&r_intc>;
+		interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
 	};
+};
+
+#include "axp22x.dtsi"
+
+&reg_dldo2 {
+	regulator-always-on;
+	regulator-min-microvolt = <3300000>;
+	regulator-max-microvolt = <3300000>;
+	regulator-name = "vcc-sdcv";
+};
+
+&reg_dcdc1 {
+	regulator-always-on;
+	regulator-min-microvolt = <1003000>;
+	regulator-max-microvolt = <1003000>;
+	regulator-name = "vcc-emmcv-p3";
+};
+
+&reg_dldo1 {
+	regulator-always-on;
+	regulator-min-microvolt = <1001800>;
+	regulator-max-microvolt = <1001800>;
+	regulator-name = "vcc-emmcvq18-p3";
+};
+
+&i2c1 { 
+	status = "okay"; 
+};
+
+&i2c2 { 
+	status = "okay"; 
 };
 
 &ir {
@@ -152,7 +186,7 @@
 };
 
 &mmc0 {
-	vmmc-supply = <&reg_vcc3v3>;
+	vmmc-supply = <&reg_dldo2>;
 	bus-width = <4>;
 	cd-gpios = <&pio 5 6 GPIO_ACTIVE_LOW>; /* PF6 */
 	status = "okay";
@@ -172,6 +206,15 @@
 	rtl8189: wifi@1 {
 		reg = <1>;
 	};
+};
+
+&mmc2 {
+	vmmc-supply = <&reg_dcdc1>;
+	vqmmc-supply = <&reg_dldo1>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&mmc2_288_8bit_pins>;
+	non-removable;
+	status = "okay";
 };
 
 &reg_usb1_vbus {
