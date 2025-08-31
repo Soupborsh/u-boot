@@ -117,6 +117,11 @@
 			reg = <0 0x88f00000 0 0x1c00000>;
 		};
 
+		framebuffer@9d400000 {
+			reg = <0x0 0x9d400000 0x0 0x2400000>;
+			no-map;
+		};
+
 		ramoops: ramoops@ac300000 {
 			compatible = "ramoops";
 			reg = <0 0xac300000 0 0x400000>;
