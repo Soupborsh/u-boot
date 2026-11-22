@@ -108,6 +108,7 @@
 
 &reg_dldo2 {
 	/* microSD slot */
+	regulator-boot-on;
 	regulator-min-microvolt = <3300000>;
 	regulator-max-microvolt = <3300000>;
 	regulator-name = "vcc-sdcv";
